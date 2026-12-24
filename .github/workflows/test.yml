@@ -27,16 +27,15 @@ jobs:
       - run: pip install -r requirements.txt
       - run: alembic upgrade head
       - run: python -m pytest -q
-  web:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
-      - run: npm test && npm run build
-        if: hashFiles('frontend/tsconfig.json') != ''
+      - run: cd ../frontend && npm ci && npm test && npm run build
+      - run: |
+          pip install playwright==1.55.0
+          python -m playwright install chromium --only-shell
+          uvicorn app.main:app --port 8000 &
+          cd ../frontend
+          npm start &
+          for i in {1..30}; do curl -fsS http://localhost:3000 >/dev/null && break || sleep 2; done
+          python tests/demo.py
