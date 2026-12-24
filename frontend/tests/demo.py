@@ -50,8 +50,10 @@ with sync_playwright() as pw:
     expect(page.get_by_text("Closed",exact=True)).to_be_visible()
     click("Reports")
     click("Create assessment PDF")
+    page.wait_for_timeout(1000)
+    print("Report view",page.locator("main").inner_text()[:1000])
     with page.expect_download() as download:
-        click("Download PDF")
+        page.get_by_text("Download PDF",exact=True).first.click()
     assert download.value.path().read_bytes().startswith(b"%PDF")
     page.set_viewport_size({"width":390,"height":844})
     click("Navigation")

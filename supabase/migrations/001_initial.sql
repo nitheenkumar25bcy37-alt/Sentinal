@@ -9,7 +9,7 @@ create table profiles (
  id uuid primary key default gen_random_uuid(),
  display_id text generated always as ('USR-' || upper(left(id::text,8))) stored unique,
  created_at timestamptz not null default now(),
- 
+
  email text
 );
 alter table profiles enable row level security;
@@ -20,7 +20,7 @@ create table projects (
  id uuid primary key default gen_random_uuid(),
  display_id text generated always as ('PRJ-' || upper(left(id::text,8))) stored unique,
  created_at timestamptz not null default now(),
- 
+
  owner_id uuid not null references profiles(id), name text not null, description text not null, version integer not null default 0
 );
 alter table projects enable row level security;
@@ -97,7 +97,7 @@ create table review_rules (
  id uuid primary key default gen_random_uuid(),
  display_id text generated always as ('RUL-' || upper(left(id::text,8))) stored unique,
  created_at timestamptz not null default now(),
- 
+
  category text not null unique, question text not null
 );
 alter table review_rules enable row level security;

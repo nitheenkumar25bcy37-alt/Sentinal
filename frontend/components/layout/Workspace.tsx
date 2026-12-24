@@ -47,7 +47,7 @@ export default function Workspace({token,name,logout}:{token:string,name:string,
  }
  const f=forms(open,run,reviews,risks,requirements,key=>go(0,key))
  function action(label:string,path:string,method="POST",file?:string,confirmText?:string){
- return <Button disabled={busy} onClick={()=>{if(!confirmText||confirm(confirmText))run(path,undefined,method,file).catch(()=>{})}}>{file&&<Download/>}{label}</Button>
+ return <Button aria-label={label} disabled={busy} onClick={()=>{if(!confirmText||confirm(confirmText))run(path,undefined,method,file).catch(()=>{})}}>{file&&<Download aria-hidden/>}{label}</Button>
  }
  const canAssess=reviews.some(r=>r.status==="Confirmed"&&!risks.some(k=>k.review_id===r.id))
  const rows=[[],all,requirements,[],reviews,[...risks].sort((a,b)=>b.score-a.score),tasks,reports,[]][page].filter(r=>!search||JSON.stringify(r).toLowerCase().includes(search.toLowerCase()))

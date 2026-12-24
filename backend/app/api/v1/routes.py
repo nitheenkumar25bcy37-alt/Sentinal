@@ -7,10 +7,10 @@ from app.services.reporting import exports
 router=APIRouter(prefix="/api/v1")
 router.post("/demo")(guest)
 root="/projects/{project_id}"
-def scoped(project_id: UUID, db=Depends(database)):
+def scoped(project_id: UUID, db=Depends(database,scope="function")):
     return db
 DB=Annotated[object,Depends(scoped)]
-P=Annotated[object,Depends(database)]
+P=Annotated[object,Depends(database,scope="function")]
 
 def listing(table):
     def items(db: DB,offset:int=Query(0,ge=0),limit:int=Query(100,ge=1,le=1000),
