@@ -1,7 +1,7 @@
 FROM node:22-bookworm-slim
 WORKDIR /srv/web
 COPY package*.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --fetch-retries=5 --no-audit
 COPY . .
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_SUPABASE_URL
