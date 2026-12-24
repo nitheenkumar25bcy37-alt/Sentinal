@@ -9,9 +9,12 @@ with sync_playwright() as pw:
     def click(name):
         page.get_by_role("button",name=name,exact=True).first.click()
     def fill(name,value):
-        page.get_by_label(name).first.fill(value)
+        page.get_by_role('dialog').get_by_label(name).first.fill(value)
     def save():
         page.get_by_role("dialog").get_by_role("button",name="Save",exact=True).click()
+        page.wait_for_timeout(450)
+        if page.get_by_role("dialog").count():
+            print(page.get_by_role("dialog").inner_text())
         expect(page.get_by_role("dialog")).to_have_count(0)
     page.goto("http://localhost:3000")
     page.wait_for_load_state("networkidle")
@@ -24,7 +27,7 @@ with sync_playwright() as pw:
     expect(page.locator(".react-flow__node")).to_have_count(5)
     click("Threat Modelling")
     click("Review")
-    page.get_by_label("Decision",exact=True).select_option("Confirmed")
+    page.get_by_role("dialog").locator("select[name=status]").select_option("Confirmed")
     fill("Decision rationale","Design owner confirmed")
     save()
     click("Assess risk")

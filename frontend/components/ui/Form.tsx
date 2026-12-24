@@ -21,7 +21,7 @@ export function Form({spec,close}:{spec:Dialog,close:()=>void}){
  <div className="row"><h3>{spec.title}</h3><Button type="button" className="ml-auto" aria-label="Cancel" onClick={cancel}><X/></Button></div>
  {spec.info&&<p>{spec.info}</p>}
  {spec.fields.map(([key,label,type,,opts])=><label key={key}>{label}
- {type==="area"||type==="list"?<textarea rows={3} {...register(key)}/>:opts?<select multiple={type==="multi"} {...register(key)}>{type!=="multi"&&<option value="">Choose…</option>}{opts.map(([id,t])=><option key={id} value={id}>{t}</option>)}</select>:<input type={type==="scale"?"number":type||"text"} min={type==="scale"?1:undefined} max={type==="scale"?5:undefined} {...register(key)}/>}
+ {type==="area"||type==="list"?<textarea aria-label={label} rows={3} {...register(key)}/>:opts?<select aria-label={label} multiple={type==="multi"} {...register(key)}>{type!=="multi"&&<option value="">Choose…</option>}{opts.map(([id,t])=><option key={id} value={id}>{t}</option>)}</select>:<input aria-label={label} type={type==="scale"?"number":type||"text"} min={type==="scale"?1:undefined} max={type==="scale"?5:undefined} {...register(key)}/>}
  {errors[key]&&<span className="error" role="alert">{String(errors[key]?.message)}</span>}</label>)}
  {error&&<p className="error" role="alert">{error}</p>}
  <Button variant="default" disabled={isSubmitting}>{isSubmitting?"Working…":spec.action||"Save"}</Button></form></dialog>
