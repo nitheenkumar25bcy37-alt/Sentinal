@@ -6,7 +6,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.colors import HexColor
 from app.services.workflow import project, records, summary
 
-def pdf(db):
+def pdf(db, narrative=None):
     out=io.BytesIO()
     doc=SimpleDocTemplate(out,title="SENTINAL | Design assessment",topMargin=72)
     styles=getSampleStyleSheet()
@@ -18,6 +18,9 @@ def pdf(db):
     line(p["name"],"Title")
     line("Design assessment • "+datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC"))
     line(p["description"])
+    if narrative:
+        line("Executive summary","Heading2")
+        line(narrative)
     line("Assets • "+", ".join(p["assets"]))
     line("Goals • "+", ".join(p["goals"]))
     s=summary(db)

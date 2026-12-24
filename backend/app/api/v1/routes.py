@@ -138,9 +138,17 @@ def metrics(db:DB)->Summary:
     return w.summary(db)
 
 @router.post(root+"/reports",status_code=201)
-def report(db:DB)->Record:
+def report(db:DB,data:ReportInput=ReportInput())->Record:
     limit(db.actor)
-    return exports.pdf(db)
+    return exports.pdf(db,data.summary)
+
+@router.post(root+"/reports/summary")
+def summary_draft(db:DB)->dict[str,str]:
+    from app.services.requirements.drafts import summarize
+    limit(db.actor)
+    draft=summarize(db)
+    db.log("Drafted report summary · "+draft["source"],db.pid)
+    return draft
 
 @router.get(root+"/reports/{key}/download")
 def download(key:UUID,db:DB):

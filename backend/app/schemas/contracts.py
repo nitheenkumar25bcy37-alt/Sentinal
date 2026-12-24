@@ -97,3 +97,9 @@ class Summary(BaseModel):
     closed: int
     tasks: int
     severity: dict[str,int]
+
+class Narrative(Input):
+    summary: Body
+
+class ReportInput(Input):
+    summary: Body | None = None

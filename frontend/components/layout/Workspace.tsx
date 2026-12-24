@@ -70,7 +70,12 @@ export default function Workspace({token,name,logout}:{token:string,name:string,
  {page===4&&(model?.nodes.length?action("Generate questions","/reviews/generate"):<Button onClick={()=>go(3)}>Model components first →</Button>)}
  {page===5&&<><Button variant="default" onClick={()=>canAssess?f.risk():go(4)}>{canAssess?"Assess risk":"Review concerns →"}</Button>{action("CSV","/risks/export","GET","risks.csv")}</>}
  {page===6&&<Button variant="default" onClick={()=>risks.length?f.task():go(5)}>{risks.length?"Assign mitigation":"Assess a risk first →"}</Button>}
- {page===7&&action("Create assessment PDF","/reports")}
+ {page===7&&<>{action("Create assessment PDF","/reports")}
+ <Button disabled={busy} onClick={async()=>{
+ if(!confirm("Share up to 20 approved requirement titles with the configured AI provider? Review and edit the summary before export."))return
+ const draft=await run("/reports/summary").catch(()=>null)
+ if(draft)open({title:draft.source+" · Review summary",info:"Check accuracy before including this text in the PDF.",fields:[["summary","Executive summary","area",draft.summary]],submit:v=>run("/reports",v),action:"Include in PDF"})
+ }}>Draft summary with AI</Button></>}
  </div>
  {error?<article role="alert">{error.message} <Button onClick={()=>client.invalidateQueries()}>Retry</Button></article>:projects.isLoading||query.isLoading?<div className="skeleton" aria-label="Loading"/>:<>
  {page===0&&stats&&<Overview p={p} s={stats} events={events} go={go}/>}

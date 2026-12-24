@@ -24,7 +24,11 @@ def guest(request: Request):
     require(os.getenv("ALLOW_DEMO")=="true")
     limit(("demo",request.client.host))
     token = secrets.token_urlsafe(32)
-    demo[token] = (uuid4(),time.time()+7200)
+    with lock:
+        now=time.time()
+        for key in [k for k,v in demo.items() if v[1]<=now]:
+            del demo[key]
+        demo[token] = (uuid4(),now+7200)
     return {"token":token}
 
 def identity(auth=Depends(HTTPBearer(auto_error=False))):

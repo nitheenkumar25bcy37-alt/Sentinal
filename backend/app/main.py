@@ -38,14 +38,12 @@ async def conflict(request,exc):
 async def guard(request:Request,call_next):
     request.state.rid=str(uuid4())
     try:
-        size=0
+        payload=bytearray()
         async for chunk in request.stream():
-            size+=len(chunk)
-            if size>512000:
+            if len(payload)+len(chunk)>512000:
                 return error(request,413,"Request too large")
-            if chunk:
-                request.state.payload=getattr(request.state,"payload",b"")+chunk
-        request._body=getattr(request.state,"payload",b"")
+            payload.extend(chunk)
+        request._body=bytes(payload)
         response=await call_next(request)
     except Exception:
         response=error(request,500,"Request failed")
