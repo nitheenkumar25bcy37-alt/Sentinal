@@ -4,14 +4,14 @@ permissions:
   contents: read
 jobs:
   api:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       db:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: test
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+        options: --health-cmd 'pg_isready -U postgres' --health-interval 5s --health-retries 10
     env:
       MIGRATION_URL: postgresql+psycopg://postgres:test@localhost/postgres
       DATABASE_URL: postgresql+psycopg://postgres:test@localhost/postgres
@@ -33,9 +33,24 @@ jobs:
       - run: cd ../frontend && npm ci && npm test && npm run build
       - run: |
           pip install playwright==1.55.0
-          python -m playwright install chromium --only-shell
           uvicorn app.main:app --port 8000 &
           cd ../frontend
           npm start &
           for i in {1..30}; do curl -fsS http://localhost:3000 >/dev/null && break || sleep 2; done
           python tests/demo.py
+
+  compose:
+    runs-on: ubuntu-24.04
+    env:
+      POSTGRES_PASSWORD: temporary_ci_admin
+      APP_PASSWORD: temporary_ci_runtime
+      ALLOW_DEMO: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker compose up -d --build
+          curl --retry 10 --retry-connrefused --retry-delay 3 -fsS http://localhost:8000/api/v1/ready
+          curl -fsS http://localhost:3000/ > /dev/null
+          curl -fsS -X POST http://localhost:8000/api/v1/demo > /dev/null
+      - if: failure()
+        run: docker compose logs --tail 40

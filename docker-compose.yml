@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sentinal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in .env}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./supabase/seed/runtime.sh:/docker-entrypoint-initdb.d/runtime.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h localhost -U postgres -d sentinal"]
+      interval: 3s
+      timeout: 4s
+      retries: 25
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MIGRATION_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@db/sentinal
+    command:
+      - sh
+      - -ec
+      - |
+        alembic upgrade head
+        python -c "import os, sqlalchemy as sa; c=sa.create_engine(os.environ['MIGRATION_URL']).connect(); c.exec_driver_sql('grant sentinal_api to sentinal_runtime'); c.commit()"
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://sentinal_runtime:${APP_PASSWORD}@db/sentinal
+      SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:3000}
+      ALLOW_DEMO: ${ALLOW_DEMO:-false}
+      LLM_URL: ${LLM_URL:-}
+      LLM_KEY: ${LLM_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+  web:
+    build:
+      context: frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+    depends_on: [api]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  data:

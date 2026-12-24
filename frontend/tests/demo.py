@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright, expect
 import re
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
+    browser=pw.chromium.launch(channel='chrome')
     page=browser.new_page(viewport={"width":1440,"height":900})
     page.set_default_timeout(10000)
     page.on("pageerror",lambda e: print("Browser error",e))
